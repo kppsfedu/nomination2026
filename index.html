@@ -4,10 +4,12 @@
 #grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{position:relative;text-align:left;border:1px solid #332f31;padding:26px;background:linear-gradient(115deg,#191719,#0e0d0e);transition:.2s;min-height:120px}.card:first-child{grid-column:1/-1;background:radial-gradient(ellipse at 95% 150%,#a91b13,transparent 60%),linear-gradient(110deg,#301010,#160c0c);border-color:#76312c}.card:hover{border-color:#d23a31;transform:translateY(-2px);color:white}.num{color:#f35b50;align-self:start;padding:5px 5px 0 0}.label{flex:1;min-width:0}strong{font:normal clamp(22px,2.1vw,34px)/1.1 Georgia,serif;letter-spacing:-.04em;text-transform:uppercase}.hint{display:block;color:#b9afb0;font-size:13px;margin-top:10px}.arrow{font-size:22px;border:1px solid #ffffff36;width:42px;height:42px;display:grid;place-items:center;border-radius:50%}.card:hover .arrow{background:#d4251c}footer{border-top:1px solid #332f31;padding:22px 0 48px;color:#999;letter-spacing:1px}
 dialog{background:#141214;border:1px solid #53322f;color:inherit;padding:28px;width:min(540px,94%);max-height:90dvh}dialog::backdrop{background:#080507ce;backdrop-filter:blur(7px)}dialog h2{font-size:30px}dialog button{background:#282325;padding:12px 14px;font-size:14px}#close{background:none;font-size:28px;padding:0 4px}p{color:#c8bdbc;line-height:1.55;font-size:15px}article{padding:12px 0;border-top:1px solid #382f2f;overflow-wrap:anywhere}article div{flex:1}article img{width:78px;height:78px;object-fit:cover;cursor:zoom-in}article p{margin:5px 0;font-size:13px}article button{font-size:12px;padding:10px}article .del{padding:0;background:none;color:#c8bdbc;text-decoration:underline}button:disabled{opacity:.6;cursor:default}summary{cursor:pointer;color:#ff796a;font-weight:bold;padding:16px 0}label{display:block;font-size:14px;flex:1;min-width:0}input{display:block;width:100%;border:1px solid #524649;background:#090809;margin:8px 0 16px;padding:13px;font-size:16px}input::file-selector-button{border:0;padding:9px;cursor:pointer;margin-right:10px}.primary{width:100%;font-weight:bold}#err,#status{color:#ff857a}#err:not(:empty){padding-top:12px}#status button{text-decoration:underline}#zoom{width:min(560px,96%);padding:4px;cursor:zoom-out}#zoom img{width:100%;display:block}#preview{width:120px;height:120px;object-fit:cover}
 @media(max-width:780px){#grid{grid-template-columns:1fr}.art{height:58vw}.hero{padding-bottom:30px}nav{height:60px}main{padding:30px 0}.card{padding:18px 14px;gap:8px;min-height:102px}.num{font-size:10px}.arrow{width:32px;height:32px;font-size:18px}.progress{font-size:11px}h2{font-size:25px}dialog{padding:18px}dialog h2{font-size:24px}article img{width:60px;height:60px}small{font-size:10px;letter-spacing:1px}footer{font-size:9px}.art{mask-image:linear-gradient(black 88%,transparent)}}
+#grid{align-items:start}.card,.card:first-child{display:block;margin:0;padding:0;min-height:0;overflow:hidden}.card:hover{transform:none}.top{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:24px}.card article{padding:16px 21px;background:#121113cc}.card:first-child article{background:#160f10d9}.person{font-size:17px;font-weight:bold}.bar{height:4px;background:#393435;border-radius:4px;overflow:hidden}.bar div{height:100%;background:#ff493c}.card .portrait{padding:0;border-radius:5px;overflow:hidden}.portrait img{display:block;background:#272325}.card .vote{background:#d32e23;padding:12px 14px;font-weight:bold;color:white;font-size:13px;border-radius:3px}.vote:hover{background:#fc4639}.mine .vote{opacity:1;background:#43201d;color:#ffafa7}.plus{padding:16px 22px;width:100%;text-align:left;border-top:1px solid #ffffff18;font-size:14px;color:#ff8479}.plus:hover{background:#ffffff08}.controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px}.controls button{font-size:14px;padding:10px 14px;border:1px solid #49393b;border-radius:3px}.controls button[aria-pressed=true]{background:#611a15}#notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:16px 22px;z-index:5;background:#2c1a19;border:1px solid #ae332c;width:max-content;max-width:90vw;overflow-wrap:anywhere;box-shadow:0 6px 26px #000b}
+@media(max-width:600px){.top{padding:18px 14px;gap:6px}.card article{padding:14px 10px;gap:9px}.person{font-size:15px}.card .vote{padding:10px 8px;font-size:12px}.card article p{font-size:12px}.controls button{font-size:12px;padding:10px}.plus{padding:14px}.portrait img{width:52px;height:58px}}
 </style>
 <nav><a href="#">КПП AWARDS <b>26</b></a><button onclick="rules()">Как голосовать? ↗</button></nav>
 <div class=hero><div class=art role=img aria-label="КПП"></div><section><small>✦　 Ежегодная премия беседы КПП　 ✦</small><h1>Итоги года <em>2026</em></h1><a class=go href="#awards">К голосованию <span>↓</span></a></section></div>
-<main id=awards><aside><h2>Номинации</h2><div class=progress>Твои голоса · <span id=count>0</span> / 11<progress max=11 value=0></progress></div></aside><p id=status></p><div id=grid></div></main>
+<main id=awards><aside><h2>Номинации</h2><div class=progress>Твои голоса · <span id=count>0</span> / 11<progress max=11 value=0></progress></div></aside><div class=controls><button id=filter onclick="toggleFilter()">С кандидатами</button><button onclick="refresh()">↻ Обновить результаты</button></div><div id=notice hidden role=status></div><p id=status></p><div id=grid></div></main>
 <footer><span>КПП AWARDS © 2026</span><span>Место встречи — КПП • 22:00</span></footer>
 <dialog id=modal><div class=line><h2 id=title></h2><button id=close aria-label="Закрыть" onclick="modal.close()">×</button></div><div id=body></div><div id=err role=alert></div></dialog><dialog id=zoom onclick="this.close()"><img alt="Фото кандидата"></dialog>
 <script>
@@ -23,29 +25,61 @@ let r=await fetch(api,{method:'POST',body:JSON.stringify({edition:2026,user,cat,
 let result=await r.json().catch(()=>null)
 if(!r.ok||result===null)throw Error(typeof result==='string'?result:'Сервер недоступен. Попробуй позже.')
 return result}
-function grid(){
+let busy=false,previous='',only=false
+const plural=n=>n%100>=11&&n%100<=14?'голосов':n%10===1?'голос':n%10>=2&&n%10<=4?'голоса':'голосов'
+const lazy=new IntersectionObserver(items=>items.forEach(({target:el,isIntersecting})=>{
+ if(!isIntersecting)return
+ lazy.unobserve(el)
+ const id=el.dataset.photo
+ const load=async()=>{try{let src=photos[id]??=await ask('photo',{id});el.src=src;el.parentElement.onclick=()=>{$('#zoom img').src=src;$('#zoom').showModal()}}catch{el.alt='↻';el.parentElement.onclick=load}}
+ load()
+}),{rootMargin:'350px'})
+function grid(force=false){
 let n=data.filter(a=>a.mine).length;$('#count').textContent=n;$('progress').value=n
 $('#status').textContent=ready?'':'Загрузка…'
+$('#filter').textContent=only?'Все номинации':'С кандидатами · '+new Set(data.map(a=>a.cat)).size
+$('#filter').setAttribute('aria-pressed',String(only))
+let signature=JSON.stringify([ready,data,only]);if(!force&&previous===signature)return
+previous=signature;lazy.disconnect()
 $('#grid').innerHTML=cats.map((name,i)=>{
-let group=data.filter(a=>a.cat===i)
-return '<button class="card" onclick="openCat('+i+')"><span class=num>'+String(i+1).padStart(2,'0')+'</span><span class=label><strong>'+name+'</strong><span class=hint>'+(group.some(a=>a.mine)?'✓ Голос учтён':group.length?'Кандидаты · '+group.length:'Предложить кандидата')+'</span></span><span class=arrow>↗</span></button>'}).join('')}
+let group=data.filter(a=>a.cat===i),total=group.reduce((sum,a)=>sum+a.n,0),voted=group.some(a=>a.mine)
+if(only&&!group.length)return ''
+return '<section class="card" id="cat'+i+'"><button class="top" onclick="openCat('+i+')"><span class=num>'+String(i+1).padStart(2,'0')+'</span><span class=label><strong>'+name+'</strong><span class=hint>'+(!ready?'Загрузка…':group.length?'Кандидатов · '+group.length+'　/　'+total+' '+plural(total):'Пока нет кандидатов')+'</span></span><span class=arrow>↗</span></button>'+
+group.map(a=>{
+let share=total?Math.round(a.n*100/total):0
+return '<article class="'+(a.mine?'mine':'')+'"><button class=portrait aria-label="Увеличить фото '+esc(a.name)+'"><img alt="Фото" data-photo="'+a.id+'"></button><div><div class=person>'+esc(a.name)+'</div><p><b>'+a.n+' '+plural(a.n)+'</b> · '+share+'%</p><div class=bar><div style="width:'+share+'%"></div></div></div><button class=vote data-vote="'+a.id+'" '+(a.mine?'disabled':'')+'>'+(a.mine?'✓ Твой голос':voted?'Выбрать':'Голосовать')+'</button></article>'
+}).join('')+'<button class=plus onclick="openCat('+i+',true)">＋ Предложить кандидата</button></section>'
+}).join('')||'<p>Пока нет заявок. <button onclick="toggleFilter()">Показать все номинации →</button></p>'
+document.querySelectorAll('[data-photo]').forEach(img=>lazy.observe(img))
+document.querySelectorAll('[data-vote]').forEach(btn=>btn.onclick=async()=>{
+ if(busy)return
+ let a=data.find(p=>p.id===btn.dataset.vote);if(!a)return
+ busy=true;seq++;btn.disabled=true;btn.textContent='Сохраняем…'
+ try{data=await ask('vote',{id:a.id,cat:a.cat});grid(true);notice('Голос учтён · '+a.name)}
+ catch(e){notice(e.message);grid(true)}
+ finally{busy=false}
+})
+}
+let timer
+function notice(msg){let el=$('#notice');el.textContent=msg;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,3500)}
+function toggleFilter(){only=!only;grid()}
 function show(t,s){$('#title').textContent=t;body.innerHTML=s;err.textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
-function rules(){show('Как голосовать?','<p>Открой одну из 11 номинаций и выбери кандидата. Если его ещё нет, укажи имя, фамилию и загрузи фото. Добавление заявки и голосование — два отдельных действия.</p><p>В каждой номинации у тебя один голос с этого браузера. Чтобы изменить решение, нажми «Выбрать» рядом с другим участником. Лидеры идут первыми.</p><p>Имена и снимки видны всем посетителям. Публикуй их только с согласия кандидата. Удалить свою заявку можно из того же браузера.</p>')}
-async function refresh(open=false){let s=++seq;try{let result=await ask('list');if(s!==seq)return;data=result;ready=true;grid();if(open)openCat(cat)}catch(e){if(s!==seq)return;if(open)err.textContent=e.message;$('#status').innerHTML=esc(e.message)+' <button onclick="refresh()">Повторить</button>'}}
-function openCat(i){
+function rules(){show('Как голосовать?','<p>Нажми «Голосовать» рядом с именем кандидата. Счётчик и процент показывают текущий результат. Нажми на фото, чтобы увеличить его. Если его ещё нет, укажи имя, фамилию и загрузи фото. Добавление заявки и голосование — два отдельных действия.</p><p>В каждой номинации у тебя один голос с этого браузера. Чтобы изменить решение, нажми «Выбрать» рядом с другим участником. Лидеры идут первыми.</p><p>Имена и снимки видны всем посетителям. Публикуй их только с согласия кандидата. Удалить свою заявку можно из того же браузера.</p>')}
+async function refresh(open=false){if(busy)return;let s=++seq;try{let result=await ask('list');if(s!==seq)return;data=result;ready=true;grid();if(open)openCat(cat)}catch(e){if(s!==seq)return;if(open)err.textContent=e.message;$('#status').innerHTML=esc(e.message)+' <button onclick="refresh()">Повторить</button>'}}
+function openCat(i,add=false){
 cat=i
 let group=data.filter(a=>a.cat===i),voted=group.some(a=>a.mine)
 show(cats[i],'<p>Номинация '+(i+1)+' из 11 · Кандидатов '+group.length+'</p>'+group.map((a,j)=>'<article><img alt="Фото" id="p'+j+'"><div>'+esc(a.name)+'<p>Голосов · '+a.n+'</p>'+(a.own?'<button class=del data-del="'+j+'">Удалить заявку</button>':'')+'</div><button data-j="'+j+'" '+(a.mine?'disabled':'')+'>'+(a.mine?'✓ Твой голос':voted?'Выбрать':'Голосовать')+'</button></article>').join('')+
-'<details '+(!group.length?'open':'')+'><summary>Предложить кандидата</summary><form id=add><div class=line><label>Имя<input required maxlength=35 placeholder="Имя" name=first></label><label>Фамилия<input required maxlength=35 placeholder="Фамилия" name=last></label></div><label>Фотография<input type=file accept="image/*" required name=pic></label><img hidden id=preview alt="Предпросмотр"><p>Имя, фамилия и фото будут видны всем посетителям сайта. Получи согласие кандидата до публикации.</p><button class=primary>Добавить кандидата</button></form></details><button style="margin-top:14px;width:100%" onclick="refresh(true)">Обновить результаты</button>')
-let file=$('#add').pic;file.onchange=()=>{let img=$('#preview');img.hidden=!file.files.length;if(!img.hidden){img.src=URL.createObjectURL(file.files[0]);img.onload=()=>URL.revokeObjectURL(img.src)}}
+'<details '+(add||!group.length?'open':'')+'><summary>Предложить кандидата</summary><form id=add><div class=line><label>Имя<input required maxlength=35 placeholder="Имя" name=first></label><label>Фамилия<input required maxlength=35 placeholder="Фамилия" name=last></label></div><label>Фотография<input type=file accept="image/*" required name=pic></label><img hidden id=preview alt="Предпросмотр"><p>Имя, фамилия и фото будут видны всем посетителям сайта. Получи согласие кандидата до публикации.</p><button class=primary>Добавить кандидата</button></form></details><button style="margin-top:14px;width:100%" onclick="refresh(true)">Обновить результаты</button>')
+if(add)$('#add').first.focus();let file=$('#add').pic;file.onchange=()=>{let img=$('#preview');img.hidden=!file.files.length;if(!img.hidden){img.src=URL.createObjectURL(file.files[0]);img.onload=()=>URL.revokeObjectURL(img.src)}}
 group.forEach(async(a,j)=>{let img=$('#p'+j);try{let src=photos[a.id]??=await ask('photo',{id:a.id});img.src=src;img.onclick=()=>{$('#zoom img').src=src;$('#zoom').showModal()}}catch{img.alt='Нет фото'}})
 body.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>save('vote',{id:group[b.dataset.j].id}))
 body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Удалить кандидата вместе с голосами?'))save('remove',{id:group[b.dataset.del].id})})
 $('#add').onsubmit=e=>{e.preventDefault();let f=e.target;save('add',{first:f.first.value,last:f.last.value},f.pic.files[0])}}
 async function save(action,extra,file){
-let current=cat;seq++;err.textContent='';let buttons=body.querySelectorAll('button:not(:disabled)');buttons.forEach(b=>b.disabled=true)
+if(busy)return;busy=true;let current=cat;seq++;err.textContent='';let buttons=body.querySelectorAll('button:not(:disabled)');buttons.forEach(b=>b.disabled=true)
 try{if(file){if(file.size>25000000)throw Error('Выбери фото до 25 МБ');let img=await createImageBitmap(file).catch(()=>{throw Error('Не удалось открыть фото. Попробуй JPEG или PNG.')});let c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=480;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,480,480);img.close();for(let q=.85;q>.1;q-=.15){extra.photo=c.toDataURL('image/jpeg',q);if(extra.photo.length<160000)break}}
-data=await ask(action,{...extra,cat:current});grid();if(modal.open&&current===cat)openCat(current)
-}catch(e){err.textContent=e.message;err.scrollIntoView();buttons.forEach(b=>b.disabled=false)}}
-grid();refresh();setInterval(()=>{if(ready&&!modal.open&&!document.hidden)refresh()},30000)
+data=await ask(action,{...extra,cat:current});ready=true;grid();if(modal.open&&current===cat){if(action==='add'){modal.close();$('#cat'+current).scrollIntoView({block:'center'});notice('Кандидат добавлен. Теперь можно голосовать.')}else openCat(current)}
+}catch(e){err.textContent=e.message;err.scrollIntoView();buttons.forEach(b=>b.disabled=false)}finally{busy=false}}
+grid();refresh();setInterval(()=>{if(!modal.open&&!document.hidden)refresh()},12000)
 </script></html>
