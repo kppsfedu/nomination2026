@@ -44,7 +44,7 @@ article .vote,article button[data-j]{grid-column:1/-1;width:100%;font-size:14px}
 }
 @media(max-width:360px){.top{padding:14px 10px}.arrow{display:none}.num{padding-right:2px}.controls button{letter-spacing:-.3px}.hero small{letter-spacing:.025em}footer{letter-spacing:0}}
 @media(max-height:500px){#modal{max-height:96vh;max-height:96dvh}#modal>.line{position:static}}
-.newCat{margin:0 0 16px;min-height:48px;font-size:15px}.newCat:hover{background:#ee362b}#categoryForm{margin-top:20px}#categoryForm p{font-size:14px}#categoryForm input{margin-bottom:8px}</style>
+.newCat{margin:0 0 16px;min-height:48px;font-size:15px}.newCat:hover{background:#ee362b}#categoryForm{margin-top:20px}#categoryForm p{font-size:14px}#categoryForm input{margin-bottom:8px}.del,.card article .del,dialog .del{color:#efaaa6;font-size:13px;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:40px}.delCat,dialog .delCat{width:100%;border-top:1px solid #ffffff19;min-height:46px}.del:hover{color:white}@media(pointer:coarse){.card article .del,dialog .del{min-height:44px}}</style>
 <nav><a href="#">КПП AWARDS <b>26</b></a><button onclick="rules()">Как голосовать? ↗</button></nav>
 <div class=hero><div class=art role=img aria-label="КПП"></div><section><small>✦　 Ежегодная премия беседы КПП　 ✦</small><h1>Итоги года <em>2026</em></h1><a class=go href="#awards">К голосованию <span>↓</span></a></section></div>
 <main id=awards><aside><h2>Номинации</h2><div class=progress>Твои голоса · <span id=count>0</span> / <span id=total>12</span><progress max=12 value=0></progress></div></aside><button class="primary newCat" onclick="newCategory()">＋ Добавить номинацию</button><div class=controls><button id=filter onclick="toggleFilter()">С кандидатами</button><button onclick="refresh()">↻ Обновить результаты</button></div><div id=notice hidden role=status></div><p id=status></p><div id=grid></div></main>
@@ -54,6 +54,9 @@ article .vote,article button[data-j]{grid-column:1/-1;width:100%;font-size:14px}
 const $=s=>document.querySelector(s)
 if(location.hash.length>25)history.replaceState(null,'',location.pathname)
 const cats=['Легенда КПП','Ебень года','Уже выхожу','Курильщик года','Запечатлетель года','Грязнулька года','Чатер года','Редкое явление','Завозник года','Алкаш года','Новичок года','Куколд года']
+const baseCount=cats.length,owned=new Set()
+const totalCats=()=>cats.filter(Boolean).length
+const position=i=>cats.slice(0,i+1).filter(Boolean).length
 const modal=$('#modal'),body=$('#body'),err=$('#err'),api=['127.0.0.1','localhost'].includes(location.hostname)||location.hostname.endsWith('.chatgpt.site')?'/api':'https://kpp-awards-26.silver-crab-0464.chatgpt.site/api'
 let user=crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=> (crypto.getRandomValues(new Uint8Array(1))[0]%16).toString(16))
 try{user=localStorage.kppUid||user;localStorage.kppUid=user}catch{}
@@ -65,7 +68,8 @@ let result=await r.json().catch(()=>null)
 if(!r.ok||result===null)throw Error(typeof result==='string'?result:'Сервер недоступен. Попробуй позже.')
 if(action==='photo')return result
 if(!Array.isArray(result.categories))throw Error('Обнови страницу и повтори попытку')
-for(const row of result.categories)cats[row.id]=row.title
+cats.length=baseCount;owned.clear()
+for(const row of result.categories){cats[row.id]=row.title;if(row.own)owned.add(row.id)}
 if(action==='category')return result
 return result.people}
 let busy=false,previous='',only=false
@@ -78,7 +82,7 @@ const lazy=new IntersectionObserver(items=>items.forEach(({target:el,isIntersect
  load()
 }),{rootMargin:'350px'})
 function grid(force=false){
-$('#total').textContent=cats.length;$('progress').max=cats.length
+$('#total').textContent=totalCats();$('progress').max=totalCats()
 let n=data.filter(a=>a.mine).length;$('#count').textContent=n;$('progress').value=n
 $('#status').textContent=ready?'':'Загрузка…'
 $('#filter').textContent=only?'Все номинации':'С кандидатами · '+new Set(data.map(a=>a.cat)).size
@@ -88,12 +92,13 @@ previous=signature;lazy.disconnect()
 $('#grid').innerHTML=cats.map((name,i)=>{
 let group=data.filter(a=>a.cat===i),total=group.reduce((sum,a)=>sum+a.n,0),voted=group.some(a=>a.mine)
 if(only&&!group.length)return ''
-return '<section class="card" id="cat'+i+'"><button class="top" onclick="openCat('+i+')"><span class=num>'+String(i+1).padStart(2,'0')+'</span><span class=label><strong>'+esc(name)+'</strong><span class=hint>'+(!ready?'Загрузка…':group.length?'Кандидатов · '+group.length+'　/　'+total+' '+plural(total):'Пока нет кандидатов')+'</span></span><span class=arrow>↗</span></button>'+
+return '<section class="card" id="cat'+i+'"><button class="top" onclick="openCat('+i+')"><span class=num>'+String(position(i)).padStart(2,'0')+'</span><span class=label><strong>'+esc(name)+'</strong><span class=hint>'+(!ready?'Загрузка…':group.length?'Кандидатов · '+group.length+'　/　'+total+' '+plural(total):'Пока нет кандидатов')+'</span></span><span class=arrow>↗</span></button>'+
 group.map(a=>{
 let share=total?Math.round(a.n*100/total):0
-return '<article class="'+(a.mine?'mine':'')+'"><button class=portrait aria-label="Увеличить фото '+esc(a.name)+'"><img alt="Фото" data-photo="'+a.id+'"></button><div><div class=person>'+esc(a.name)+'</div><p><b>'+a.n+' '+plural(a.n)+'</b> · '+share+'%</p><div class=bar><div style="width:'+share+'%"></div></div></div><button class=vote data-vote="'+a.id+'" '+(a.mine?'disabled':'')+'>'+(a.mine?'✓ Твой голос':voted?'Выбрать':'Голосовать')+'</button></article>'
-}).join('')+'<button class=plus onclick="openCat('+i+',true)">＋ Предложить кандидата</button></section>'
+return '<article class="'+(a.mine?'mine':'')+'"><button class=portrait aria-label="Увеличить фото '+esc(a.name)+'"><img alt="Фото" data-photo="'+a.id+'"></button><div><div class=person>'+esc(a.name)+'</div><p><b>'+a.n+' '+plural(a.n)+'</b> · '+share+'%</p><div class=bar><div style="width:'+share+'%"></div></div>'+(a.own?'<button class=del data-remove="'+a.id+'">Удалить заявку</button>':'')+'</div><button class=vote data-vote="'+a.id+'" '+(a.mine?'disabled':'')+'>'+(a.mine?'✓ Твой голос':voted?'Выбрать':'Голосовать')+'</button></article>'
+}).join('')+'<button class=plus onclick="openCat('+i+',true)">＋ Предложить кандидата</button>'+categoryDelete(i)+'</section>'
 }).join('')||'<p>Пока нет заявок. <button onclick="toggleFilter()">Показать все номинации →</button></p>'
+document.querySelectorAll('[data-remove]').forEach(btn=>btn.onclick=()=>deleteEntry(btn.dataset.remove))
 document.querySelectorAll('[data-photo]').forEach(img=>lazy.observe(img))
 document.querySelectorAll('[data-vote]').forEach(btn=>btn.onclick=async()=>{
  if(busy)return
@@ -108,6 +113,30 @@ let timer
 function notice(msg){let el=$('#notice');el.textContent=msg;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,3500)}
 function toggleFilter(){only=!only;grid()}
 function show(t,s){$('#title').textContent=t;body.innerHTML=s;err.textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
+function categoryDelete(i){
+ return owned.has(i)?'<button class="del delCat" onclick="deleteCategory('+i+')">Удалить номинацию</button>':''
+}
+async function removeOwn(action,extra,message){
+ if(busy)return
+ busy=true;seq++
+ try{
+  data=await ask(action,extra)
+  if(modal.open)modal.close()
+  cat=0;grid(true);notice(message)
+ }catch(e){if(modal.open)err.textContent=e.message;else notice(e.message)}
+ finally{busy=false}
+}
+function deleteEntry(id){
+ const a=data.find(item=>item.id===id)
+ if(!a?.own||!confirm('Удалить заявку «'+a.name+'» из номинации «'+cats[a.cat]+'»? Количество голосов, которые будут удалены: '+a.n+'. Восстановить заявку нельзя.'))return
+ removeOwn('remove',{id,cat:a.cat},'Заявка удалена')
+}
+function deleteCategory(i){
+ if(!owned.has(i))return
+ const group=data.filter(a=>a.cat===i),votes=group.reduce((sum,a)=>sum+a.n,0)
+ if(!confirm('Удалить номинацию «'+cats[i]+'» для всех? Вместе с ней удалятся все заявки ('+group.length+'), фотографии и голоса ('+votes+'). Восстановить их нельзя.'))return
+ removeOwn('removeCategory',{cat:i,entries:group.length,votes},'Номинация удалена')
+}
 function newCategory(){
  if(busy)return
  show('Новая номинация','<form id=categoryForm><label>Название<input name=categoryTitle required maxlength=60 placeholder="Например, «Душа компании»" autocomplete=off></label><p>Название появится у всех участников. Сразу после создания можно предложить первого кандидата.</p><button class=primary>Создать номинацию</button></form>')
@@ -129,17 +158,17 @@ function newCategory(){
   finally{busy=false;submit.disabled=false;submit.textContent='Создать номинацию'}
  }
 }
-function rules(){show('Как голосовать?','<p>Чтобы предложить свою категорию, нажми «Добавить номинацию» и введи название.</p><p>Нажми «Голосовать» рядом с именем кандидата. Счётчик и процент показывают текущий результат. Нажми на фото, чтобы увеличить его. Если его ещё нет, укажи имя, фамилию и загрузи фото. Добавление заявки и голосование — два отдельных действия.</p><p>В каждой номинации у тебя один голос с этого браузера. Чтобы изменить решение, нажми «Выбрать» рядом с другим участником. Лидеры идут первыми.</p><p>Имена и снимки видны всем посетителям. Публикуй их только с согласия кандидата. Удалить свою заявку можно из того же браузера.</p>')}
-async function refresh(open=false){if(busy)return;let s=++seq;try{let result=await ask('list');if(s!==seq)return;data=result;ready=true;grid();if(open)openCat(cat)}catch(e){if(s!==seq)return;if(open)err.textContent=e.message;$('#status').innerHTML=esc(e.message)+' <button onclick="refresh()">Повторить</button>'}}
+function rules(){show('Как голосовать?','<p>Чтобы предложить свою категорию, нажми «Добавить номинацию» и введи название.</p><p>Нажми «Голосовать» рядом с именем кандидата. Счётчик и процент показывают текущий результат. Нажми на фото, чтобы увеличить его. Если его ещё нет, укажи имя, фамилию и загрузи фото. Добавление заявки и голосование — два отдельных действия.</p><p>В каждой номинации у тебя один голос с этого браузера. Чтобы изменить решение, нажми «Выбрать» рядом с другим участником. Лидеры идут первыми.</p><p>Имена и снимки видны всем посетителям. Публикуй их только с согласия кандидата. Удалить свою заявку или созданную номинацию можно в том же браузере, пока сохранены данные сайта. Удаление номинации убирает все её заявки и голоса.</p>')}
+async function refresh(open=false){if(busy)return;let s=++seq;try{let result=await ask('list');if(s!==seq)return;data=result;ready=true;grid();if(open){if(cats[cat])openCat(cat);else{modal.close();cat=0;notice('Номинация удалена')}}}catch(e){if(s!==seq)return;if(open)err.textContent=e.message;$('#status').innerHTML=esc(e.message)+' <button onclick="refresh()">Повторить</button>'}}
 function openCat(i,add=false){
 cat=i
 let group=data.filter(a=>a.cat===i),voted=group.some(a=>a.mine)
-show(cats[i],'<p>Номинация '+(i+1)+' из '+cats.length+' · Кандидатов '+group.length+'</p>'+group.map((a,j)=>'<article><img alt="Фото" id="p'+j+'"><div>'+esc(a.name)+'<p>Голосов · '+a.n+'</p>'+(a.own?'<button class=del data-del="'+j+'">Удалить заявку</button>':'')+'</div><button data-j="'+j+'" '+(a.mine?'disabled':'')+'>'+(a.mine?'✓ Твой голос':voted?'Выбрать':'Голосовать')+'</button></article>').join('')+
-'<details '+(add||!group.length?'open':'')+'><summary>Предложить кандидата</summary><form id=add><div class=line><label>Имя<input required maxlength=35 placeholder="Имя" autocomplete="off" autocapitalize="words" enterkeyhint="next" name=first></label><label>Фамилия<input required maxlength=35 placeholder="Фамилия" autocomplete="off" autocapitalize="words" enterkeyhint="done" name=last></label></div><label>Фотография<input type=file accept="image/*" required name=pic></label><img hidden id=preview alt="Предпросмотр"><p>Имя, фамилия и фото будут видны всем посетителям сайта. Получи согласие кандидата до публикации.</p><button class=primary>Добавить кандидата</button></form></details><button style="margin-top:14px;width:100%" onclick="refresh(true)">Обновить результаты</button>')
+show(cats[i],'<p>Номинация '+position(i)+' из '+totalCats()+' · Кандидатов '+group.length+'</p>'+group.map((a,j)=>'<article><img alt="Фото" id="p'+j+'"><div>'+esc(a.name)+'<p>Голосов · '+a.n+'</p>'+(a.own?'<button class=del data-del="'+j+'">Удалить заявку</button>':'')+'</div><button data-j="'+j+'" '+(a.mine?'disabled':'')+'>'+(a.mine?'✓ Твой голос':voted?'Выбрать':'Голосовать')+'</button></article>').join('')+
+'<details '+(add||!group.length?'open':'')+'><summary>Предложить кандидата</summary><form id=add><div class=line><label>Имя<input required maxlength=35 placeholder="Имя" autocomplete="off" autocapitalize="words" enterkeyhint="next" name=first></label><label>Фамилия<input required maxlength=35 placeholder="Фамилия" autocomplete="off" autocapitalize="words" enterkeyhint="done" name=last></label></div><label>Фотография<input type=file accept="image/*" required name=pic></label><img hidden id=preview alt="Предпросмотр"><p>Имя, фамилия и фото будут видны всем посетителям сайта. Получи согласие кандидата до публикации.</p><button class=primary>Добавить кандидата</button></form></details><button style="margin-top:14px;width:100%" onclick="refresh(true)">Обновить результаты</button>'+categoryDelete(i))
 if(add)$('#add').scrollIntoView({block:'nearest'});let file=$('#add').pic;file.onchange=()=>{let img=$('#preview');img.hidden=!file.files.length;if(!img.hidden){img.src=URL.createObjectURL(file.files[0]);img.onload=()=>URL.revokeObjectURL(img.src)}}
 group.forEach(async(a,j)=>{let img=$('#p'+j);try{let src=photos[a.id]??=await ask('photo',{id:a.id});img.src=src;img.onclick=()=>{$('#zoom img').src=src;$('#zoom').showModal()}}catch{img.alt='Нет фото'}})
 body.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>save('vote',{id:group[b.dataset.j].id}))
-body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Удалить кандидата вместе с голосами?'))save('remove',{id:group[b.dataset.del].id})})
+body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteEntry(group[b.dataset.del].id))
 $('#add').onsubmit=e=>{e.preventDefault();let f=e.target;save('add',{first:f.first.value,last:f.last.value},f.pic.files[0])}}
 async function decodePhoto(file){
  if(window.createImageBitmap){try{return await createImageBitmap(file)}catch{}}
