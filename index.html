@@ -44,10 +44,10 @@ article .vote,article button[data-j]{grid-column:1/-1;width:100%;font-size:14px}
 }
 @media(max-width:360px){.top{padding:14px 10px}.arrow{display:none}.num{padding-right:2px}.controls button{letter-spacing:-.3px}.hero small{letter-spacing:.025em}footer{letter-spacing:0}}
 @media(max-height:500px){#modal{max-height:96vh;max-height:96dvh}#modal>.line{position:static}}
-</style>
+.newCat{margin:0 0 16px;min-height:48px;font-size:15px}.newCat:hover{background:#ee362b}#categoryForm{margin-top:20px}#categoryForm p{font-size:14px}#categoryForm input{margin-bottom:8px}</style>
 <nav><a href="#">КПП AWARDS <b>26</b></a><button onclick="rules()">Как голосовать? ↗</button></nav>
 <div class=hero><div class=art role=img aria-label="КПП"></div><section><small>✦　 Ежегодная премия беседы КПП　 ✦</small><h1>Итоги года <em>2026</em></h1><a class=go href="#awards">К голосованию <span>↓</span></a></section></div>
-<main id=awards><aside><h2>Номинации</h2><div class=progress>Твои голоса · <span id=count>0</span> / 12<progress max=12 value=0></progress></div></aside><div class=controls><button id=filter onclick="toggleFilter()">С кандидатами</button><button onclick="refresh()">↻ Обновить результаты</button></div><div id=notice hidden role=status></div><p id=status></p><div id=grid></div></main>
+<main id=awards><aside><h2>Номинации</h2><div class=progress>Твои голоса · <span id=count>0</span> / <span id=total>12</span><progress max=12 value=0></progress></div></aside><button class="primary newCat" onclick="newCategory()">＋ Добавить номинацию</button><div class=controls><button id=filter onclick="toggleFilter()">С кандидатами</button><button onclick="refresh()">↻ Обновить результаты</button></div><div id=notice hidden role=status></div><p id=status></p><div id=grid></div></main>
 <footer><span>КПП AWARDS © 2026</span><span>Место встречи — КПП • 22:00</span></footer>
 <dialog id=modal><div class=line><h2 id=title></h2><button id=close aria-label="Закрыть" onclick="modal.close()">×</button></div><div id=body></div><div id=err role=alert></div></dialog><dialog id=zoom onclick="this.close()"><img alt="Фото кандидата"></dialog>
 <script>
@@ -60,10 +60,14 @@ try{user=localStorage.kppUid||user;localStorage.kppUid=user}catch{}
 let data=[],cat=0,ready=false,photos={},seq=0
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 async function ask(action,extra={}){
-let r=await fetch(api,{method:'POST',body:JSON.stringify({edition:2026,user,cat,action,...extra}),signal:AbortSignal.timeout?.(35000)}).catch(()=>{throw Error('Нет связи. Проверь интернет и повтори.')})
+let r=await fetch(api,{method:'POST',body:JSON.stringify({edition:2026,withCategories:true,user,cat,action,...extra}),signal:AbortSignal.timeout?.(35000)}).catch(()=>{throw Error('Нет связи. Проверь интернет и повтори.')})
 let result=await r.json().catch(()=>null)
 if(!r.ok||result===null)throw Error(typeof result==='string'?result:'Сервер недоступен. Попробуй позже.')
-return result}
+if(action==='photo')return result
+if(!Array.isArray(result.categories))throw Error('Обнови страницу и повтори попытку')
+for(const row of result.categories)cats[row.id]=row.title
+if(action==='category')return result
+return result.people}
 let busy=false,previous='',only=false
 const plural=n=>n%100>=11&&n%100<=14?'голосов':n%10===1?'голос':n%10>=2&&n%10<=4?'голоса':'голосов'
 const lazy=new IntersectionObserver(items=>items.forEach(({target:el,isIntersecting})=>{
@@ -74,16 +78,17 @@ const lazy=new IntersectionObserver(items=>items.forEach(({target:el,isIntersect
  load()
 }),{rootMargin:'350px'})
 function grid(force=false){
+$('#total').textContent=cats.length;$('progress').max=cats.length
 let n=data.filter(a=>a.mine).length;$('#count').textContent=n;$('progress').value=n
 $('#status').textContent=ready?'':'Загрузка…'
 $('#filter').textContent=only?'Все номинации':'С кандидатами · '+new Set(data.map(a=>a.cat)).size
 $('#filter').setAttribute('aria-pressed',String(only))
-let signature=JSON.stringify([ready,data,only]);if(!force&&previous===signature)return
+let signature=JSON.stringify([ready,data,only,cats]);if(!force&&previous===signature)return
 previous=signature;lazy.disconnect()
 $('#grid').innerHTML=cats.map((name,i)=>{
 let group=data.filter(a=>a.cat===i),total=group.reduce((sum,a)=>sum+a.n,0),voted=group.some(a=>a.mine)
 if(only&&!group.length)return ''
-return '<section class="card" id="cat'+i+'"><button class="top" onclick="openCat('+i+')"><span class=num>'+String(i+1).padStart(2,'0')+'</span><span class=label><strong>'+name+'</strong><span class=hint>'+(!ready?'Загрузка…':group.length?'Кандидатов · '+group.length+'　/　'+total+' '+plural(total):'Пока нет кандидатов')+'</span></span><span class=arrow>↗</span></button>'+
+return '<section class="card" id="cat'+i+'"><button class="top" onclick="openCat('+i+')"><span class=num>'+String(i+1).padStart(2,'0')+'</span><span class=label><strong>'+esc(name)+'</strong><span class=hint>'+(!ready?'Загрузка…':group.length?'Кандидатов · '+group.length+'　/　'+total+' '+plural(total):'Пока нет кандидатов')+'</span></span><span class=arrow>↗</span></button>'+
 group.map(a=>{
 let share=total?Math.round(a.n*100/total):0
 return '<article class="'+(a.mine?'mine':'')+'"><button class=portrait aria-label="Увеличить фото '+esc(a.name)+'"><img alt="Фото" data-photo="'+a.id+'"></button><div><div class=person>'+esc(a.name)+'</div><p><b>'+a.n+' '+plural(a.n)+'</b> · '+share+'%</p><div class=bar><div style="width:'+share+'%"></div></div></div><button class=vote data-vote="'+a.id+'" '+(a.mine?'disabled':'')+'>'+(a.mine?'✓ Твой голос':voted?'Выбрать':'Голосовать')+'</button></article>'
@@ -103,7 +108,28 @@ let timer
 function notice(msg){let el=$('#notice');el.textContent=msg;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,3500)}
 function toggleFilter(){only=!only;grid()}
 function show(t,s){$('#title').textContent=t;body.innerHTML=s;err.textContent='';if(!modal.open)modal.showModal();modal.scrollTop=0}
-function rules(){show('Как голосовать?','<p>Нажми «Голосовать» рядом с именем кандидата. Счётчик и процент показывают текущий результат. Нажми на фото, чтобы увеличить его. Если его ещё нет, укажи имя, фамилию и загрузи фото. Добавление заявки и голосование — два отдельных действия.</p><p>В каждой номинации у тебя один голос с этого браузера. Чтобы изменить решение, нажми «Выбрать» рядом с другим участником. Лидеры идут первыми.</p><p>Имена и снимки видны всем посетителям. Публикуй их только с согласия кандидата. Удалить свою заявку можно из того же браузера.</p>')}
+function newCategory(){
+ if(busy)return
+ show('Новая номинация','<form id=categoryForm><label>Название<input name=categoryTitle required maxlength=60 placeholder="Например, «Душа компании»" autocomplete=off></label><p>Название появится у всех участников. Сразу после создания можно предложить первого кандидата.</p><button class=primary>Создать номинацию</button></form>')
+ const form=$('#categoryForm'),field=form.elements.categoryTitle,submit=form.querySelector('button')
+ field.focus()
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(busy)return
+  busy=true;seq++;submit.disabled=true;submit.textContent='Создаём…';err.textContent=''
+  try{
+   const result=await ask('category',{title:field.value})
+   data=result.people;ready=true;only=false;grid(true)
+   if(form.isConnected&&modal.open){
+    modal.close()
+    $('#cat'+result.created).scrollIntoView({block:'center'})
+    openCat(result.created,true)
+   }else notice('Номинация добавлена')
+  }catch(error){if(form.isConnected)err.textContent=error.message;else notice(error.message)}
+  finally{busy=false;submit.disabled=false;submit.textContent='Создать номинацию'}
+ }
+}
+function rules(){show('Как голосовать?','<p>Чтобы предложить свою категорию, нажми «Добавить номинацию» и введи название.</p><p>Нажми «Голосовать» рядом с именем кандидата. Счётчик и процент показывают текущий результат. Нажми на фото, чтобы увеличить его. Если его ещё нет, укажи имя, фамилию и загрузи фото. Добавление заявки и голосование — два отдельных действия.</p><p>В каждой номинации у тебя один голос с этого браузера. Чтобы изменить решение, нажми «Выбрать» рядом с другим участником. Лидеры идут первыми.</p><p>Имена и снимки видны всем посетителям. Публикуй их только с согласия кандидата. Удалить свою заявку можно из того же браузера.</p>')}
 async function refresh(open=false){if(busy)return;let s=++seq;try{let result=await ask('list');if(s!==seq)return;data=result;ready=true;grid();if(open)openCat(cat)}catch(e){if(s!==seq)return;if(open)err.textContent=e.message;$('#status').innerHTML=esc(e.message)+' <button onclick="refresh()">Повторить</button>'}}
 function openCat(i,add=false){
 cat=i
