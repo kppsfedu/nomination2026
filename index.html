@@ -47,13 +47,13 @@ article .vote,article button[data-j]{grid-column:1/-1;width:100%;font-size:14px}
 </style>
 <nav><a href="#">КПП AWARDS <b>26</b></a><button onclick="rules()">Как голосовать? ↗</button></nav>
 <div class=hero><div class=art role=img aria-label="КПП"></div><section><small>✦　 Ежегодная премия беседы КПП　 ✦</small><h1>Итоги года <em>2026</em></h1><a class=go href="#awards">К голосованию <span>↓</span></a></section></div>
-<main id=awards><aside><h2>Номинации</h2><div class=progress>Твои голоса · <span id=count>0</span> / 11<progress max=11 value=0></progress></div></aside><div class=controls><button id=filter onclick="toggleFilter()">С кандидатами</button><button onclick="refresh()">↻ Обновить результаты</button></div><div id=notice hidden role=status></div><p id=status></p><div id=grid></div></main>
+<main id=awards><aside><h2>Номинации</h2><div class=progress>Твои голоса · <span id=count>0</span> / 12<progress max=12 value=0></progress></div></aside><div class=controls><button id=filter onclick="toggleFilter()">С кандидатами</button><button onclick="refresh()">↻ Обновить результаты</button></div><div id=notice hidden role=status></div><p id=status></p><div id=grid></div></main>
 <footer><span>КПП AWARDS © 2026</span><span>Место встречи — КПП • 22:00</span></footer>
 <dialog id=modal><div class=line><h2 id=title></h2><button id=close aria-label="Закрыть" onclick="modal.close()">×</button></div><div id=body></div><div id=err role=alert></div></dialog><dialog id=zoom onclick="this.close()"><img alt="Фото кандидата"></dialog>
 <script>
 const $=s=>document.querySelector(s)
 if(location.hash.length>25)history.replaceState(null,'',location.pathname)
-const cats=['Легенда КПП','Ебень года','Уже выхожу','Курильщик года','Запечатлетель года','Грязнулька года','Чатер года','Редкое явление','Завозник года','Алкаш года','Новичок года']
+const cats=['Легенда КПП','Ебень года','Уже выхожу','Курильщик года','Запечатлетель года','Грязнулька года','Чатер года','Редкое явление','Завозник года','Алкаш года','Новичок года','Куколд года']
 const modal=$('#modal'),body=$('#body'),err=$('#err'),api=['127.0.0.1','localhost'].includes(location.hostname)||location.hostname.endsWith('.chatgpt.site')?'/api':'https://kpp-awards-26.silver-crab-0464.chatgpt.site/api'
 let user=crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=> (crypto.getRandomValues(new Uint8Array(1))[0]%16).toString(16))
 try{user=localStorage.kppUid||user;localStorage.kppUid=user}catch{}
@@ -108,7 +108,7 @@ async function refresh(open=false){if(busy)return;let s=++seq;try{let result=awa
 function openCat(i,add=false){
 cat=i
 let group=data.filter(a=>a.cat===i),voted=group.some(a=>a.mine)
-show(cats[i],'<p>Номинация '+(i+1)+' из 11 · Кандидатов '+group.length+'</p>'+group.map((a,j)=>'<article><img alt="Фото" id="p'+j+'"><div>'+esc(a.name)+'<p>Голосов · '+a.n+'</p>'+(a.own?'<button class=del data-del="'+j+'">Удалить заявку</button>':'')+'</div><button data-j="'+j+'" '+(a.mine?'disabled':'')+'>'+(a.mine?'✓ Твой голос':voted?'Выбрать':'Голосовать')+'</button></article>').join('')+
+show(cats[i],'<p>Номинация '+(i+1)+' из '+cats.length+' · Кандидатов '+group.length+'</p>'+group.map((a,j)=>'<article><img alt="Фото" id="p'+j+'"><div>'+esc(a.name)+'<p>Голосов · '+a.n+'</p>'+(a.own?'<button class=del data-del="'+j+'">Удалить заявку</button>':'')+'</div><button data-j="'+j+'" '+(a.mine?'disabled':'')+'>'+(a.mine?'✓ Твой голос':voted?'Выбрать':'Голосовать')+'</button></article>').join('')+
 '<details '+(add||!group.length?'open':'')+'><summary>Предложить кандидата</summary><form id=add><div class=line><label>Имя<input required maxlength=35 placeholder="Имя" autocomplete="off" autocapitalize="words" enterkeyhint="next" name=first></label><label>Фамилия<input required maxlength=35 placeholder="Фамилия" autocomplete="off" autocapitalize="words" enterkeyhint="done" name=last></label></div><label>Фотография<input type=file accept="image/*" required name=pic></label><img hidden id=preview alt="Предпросмотр"><p>Имя, фамилия и фото будут видны всем посетителям сайта. Получи согласие кандидата до публикации.</p><button class=primary>Добавить кандидата</button></form></details><button style="margin-top:14px;width:100%" onclick="refresh(true)">Обновить результаты</button>')
 if(add)$('#add').scrollIntoView({block:'nearest'});let file=$('#add').pic;file.onchange=()=>{let img=$('#preview');img.hidden=!file.files.length;if(!img.hidden){img.src=URL.createObjectURL(file.files[0]);img.onload=()=>URL.revokeObjectURL(img.src)}}
 group.forEach(async(a,j)=>{let img=$('#p'+j);try{let src=photos[a.id]??=await ask('photo',{id:a.id});img.src=src;img.onclick=()=>{$('#zoom img').src=src;$('#zoom').showModal()}}catch{img.alt='Нет фото'}})
